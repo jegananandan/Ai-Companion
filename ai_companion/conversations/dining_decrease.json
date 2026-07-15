@@ -1,0 +1,50 @@
+{
+  "event": "dining_decrease",
+  "trigger_condition": "dining expenses decreased by >= 15% compared to previous month",
+  "priority": 4,
+  "tone": "light_celebratory",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "celebrate_dining_reduction",
+      "condition": "always",
+      "message_template": "Impressive, {name}! 🍽️ Your dining expenses dropped by {dining_change_pct}% this month. You've freed up ₹{extra_freed} — that's real money! Want to make it count?",
+      "quickReplies": ["Yes, Make It Count", "Show Details", "Keep Monitoring"],
+      "recommendationAvailable": true,
+      "confidence": 0.84,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "make_it_count",
+      "condition": "user_selected == 'Yes, Make It Count'",
+      "message_template": "That ₹{extra_freed} per month adds up to ₹{annual_amount} per year. In a Recurring Deposit, it would grow to ₹{rd_maturity} in {years} years with zero risk. Want to explore?",
+      "quickReplies": ["Show Recommendations", "Compare Options", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.83,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "keep_monitoring",
+      "condition": "user_selected == 'Keep Monitoring'",
+      "message_template": "Great discipline, {name}! I'll keep tracking and let you know when it's time to make a move. You're doing amazingly well! 💚",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "rd_recommendation",
+      "condition": "user_selected == 'Show Recommendations'",
+      "message_template": "A Recurring Deposit of ₹{rd_amount}/month is perfect here — automatic, safe, and earns more than savings. Your money grows while you sleep! Want to know why this fits your profile?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.81,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "Dining expenses are down this month, {name}. Great habit forming!",
+  "fallback_quickReplies": ["Show Details", "Keep Monitoring"]
+}

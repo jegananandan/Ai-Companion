@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDBI AI Wealth Companion — Dashboard</title>
+  <meta name="description" content="IDBI AI Wealth Companion — Your intelligent financial assistant powered by AI. Monitor health scores, detect events, and get personalised product recommendations." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────── -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="index.html" class="navbar-brand" id="brand-link">
+    <div class="brand-logo">₹</div>
+    <span class="brand-name">IDBI <span>Wealth AI</span></span>
+  </a>
+
+  <div class="navbar-nav">
+    <a href="index.html" class="nav-link active" id="nav-dashboard">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a href="ai.html" class="nav-link" id="nav-ai">
+      <span class="nav-icon">🤖</span> AI Companion
+    </a>
+    <a href="recommendations.html" class="nav-link" id="nav-rec">
+      <span class="nav-icon">🏦</span> Products
+    </a>
+    <a href="intelligence.html" class="nav-link" id="nav-intel">
+      <span class="nav-icon">⚡</span> Intelligence
+    </a>
+  </div>
+
+  <div class="navbar-actions">
+    <div class="api-status offline" id="api-status">
+      <span class="status-dot"></span>
+      <span id="api-status-text">Connecting…</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Layout ──────────────────────────────────────────────── -->
+<div class="main-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Overview</div>
+    <a href="#health-section" class="sidebar-item active" onclick="scrollToSection('health-section')">
+      <span class="item-icon">💚</span> Financial Health
+    </a>
+    <a href="#metrics-section" class="sidebar-item" onclick="scrollToSection('metrics-section')">
+      <span class="item-icon">📈</span> Key Metrics
+    </a>
+    <a href="#events-section" class="sidebar-item" onclick="scrollToSection('events-section')">
+      <span class="item-icon">⚡</span> Detected Events
+    </a>
+    <a href="#recs-section" class="sidebar-item" onclick="scrollToSection('recs-section')">
+      <span class="item-icon">🎯</span> Recommendations
+    </a>
+
+    <div class="sidebar-section-label" style="margin-top:auto;">Customer</div>
+    <div class="sidebar-item" style="cursor:default">
+      <span class="item-icon">👤</span>
+      <div>
+        <div style="font-size:13px;color:var(--text-primary);font-weight:600" id="sb-name">—</div>
+        <div style="font-size:11px;color:var(--text-muted)" id="sb-id">—</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="content" id="main-content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1 id="page-title">Financial Dashboard</h1>
+      <p class="page-subtitle" id="page-subtitle">Loading your financial overview…</p>
+    </div>
+
+    <!-- Quick Profile Input -->
+    <div class="card mb-lg" id="profile-input-card">
+      <div class="d-flex align-center justify-between mb-md">
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:16px;font-weight:700">Load Customer Profile</h2>
+          <p style="font-size:13px;color:var(--text-secondary);margin-top:2px">Fill in the profile to analyse financial health and get AI recommendations</p>
+        </div>
+        <button class="btn btn-ghost" id="toggle-form-btn" onclick="toggleForm()">Hide ▲</button>
+      </div>
+
+      <div id="profile-form">
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="inp-cid">Customer ID</label>
+            <input id="inp-cid" class="form-control" type="text" value="CUST_1001" placeholder="e.g. CUST_1001" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inp-name">Full Name</label>
+            <input id="inp-name" class="form-control" type="text" value="Arun Kumar" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inp-health">Health Score (0-100)</label>
+            <input id="inp-health" class="form-control" type="number" min="0" max="100" value="78" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="inp-income">Monthly Income (₹)</label>
+            <input id="inp-income" class="form-control" type="number" value="60000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inp-expenses">Monthly Expenses (₹)</label>
+            <input id="inp-expenses" class="form-control" type="number" value="38000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inp-savings">Monthly Savings (₹)</label>
+            <input id="inp-savings" class="form-control" type="number" value="12000" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="inp-balance">Avg Balance (₹)</label>
+            <input id="inp-balance" class="form-control" type="number" value="95000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inp-loans">Loans Outstanding (₹)</label>
+            <input id="inp-loans" class="form-control" type="number" value="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inp-behavior">Behavioral Archetype</label>
+            <select id="inp-behavior" class="form-control">
+              <option value="Balanced Saver" selected>Balanced Saver</option>
+              <option value="Wealth Builder">Wealth Builder</option>
+              <option value="Conservative Saver">Conservative Saver</option>
+              <option value="Growth Seeker">Growth Seeker</option>
+              <option value="Debt Reducer">Debt Reducer</option>
+              <option value="Aggressive Spender">Aggressive Spender</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Financial Events (comma-separated)</label>
+          <input id="inp-events" class="form-control" type="text" value="salary_credited" placeholder="salary_credited, idle_money, investment_ready" />
+        </div>
+
+        <div style="display:flex;gap:var(--spacing-sm)">
+          <button class="btn btn-primary" id="analyze-btn" onclick="loadAndAnalyze()">
+            <span id="analyze-spinner" class="d-none"><span class="spinner" style="width:16px;height:16px;border-width:2px"></span></span>
+            ⚡ Analyse Profile
+          </button>
+          <button class="btn btn-secondary" onclick="loadSampleProfile()">Load Sample</button>
+          <a href="intelligence.html" class="btn btn-ghost" style="font-size:13px">Process Transactions →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Score Section -->
+    <div id="health-section" style="display:none">
+      <div class="health-score-container mb-lg">
+        <div id="health-ring" style="display:flex;align-items:center;justify-content:center;min-width:130px"></div>
+
+        <div class="health-info">
+          <div id="health-tier-badge" class="health-tier-badge"></div>
+          <h2 id="health-customer-name" style="font-family:var(--font-display);font-size:22px;font-weight:700;margin:6px 0 4px"></h2>
+          <p id="health-behavior" style="font-size:14px;color:var(--text-secondary);margin-bottom:12px"></p>
+
+          <div style="display:flex;gap:var(--spacing-xl)">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;letter-spacing:0.5px;text-transform:uppercase">Saving Rate</div>
+              <div id="saving-rate" style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--success)">—</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;letter-spacing:0.5px;text-transform:uppercase">Monthly Surplus</div>
+              <div id="monthly-surplus" style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--brand-primary)">—</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;letter-spacing:0.5px;text-transform:uppercase">Avg Balance</div>
+              <div id="avg-balance-display" style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--info)">—</div>
+            </div>
+          </div>
+
+          <div id="events-section" class="events-container" style="margin-top:16px"></div>
+        </div>
+      </div>
+
+      <!-- Key Metrics -->
+      <div id="metrics-section" class="metrics-grid mb-lg">
+        <div class="metric-card" style="--accent-color:rgba(245,166,35,0.08);--icon-bg:rgba(245,166,35,0.1)">
+          <div class="metric-icon">💰</div>
+          <div class="metric-label">Monthly Income</div>
+          <div class="metric-value text-gold" id="met-income">—</div>
+          <div class="metric-sub">Regular salary + other income</div>
+        </div>
+        <div class="metric-card" style="--accent-color:rgba(255,69,96,0.08);--icon-bg:rgba(255,69,96,0.1)">
+          <div class="metric-icon">💸</div>
+          <div class="metric-label">Monthly Expenses</div>
+          <div class="metric-value text-danger" id="met-expenses">—</div>
+          <div class="metric-sub" id="met-expenses-sub">—</div>
+        </div>
+        <div class="metric-card" style="--accent-color:rgba(0,217,126,0.08);--icon-bg:rgba(0,217,126,0.1)">
+          <div class="metric-icon">🏦</div>
+          <div class="metric-label">Monthly Savings</div>
+          <div class="metric-value text-success" id="met-savings">—</div>
+          <div class="metric-sub" id="met-savings-sub">—</div>
+        </div>
+        <div class="metric-card" style="--accent-color:rgba(0,212,255,0.08);--icon-bg:rgba(0,212,255,0.1)">
+          <div class="metric-icon">📊</div>
+          <div class="metric-label">Avg Balance</div>
+          <div class="metric-value text-info" id="met-balance">—</div>
+          <div class="metric-sub">Account average this period</div>
+        </div>
+      </div>
+
+      <!-- Insights -->
+      <div class="card mb-lg" id="insights-card" style="display:none">
+        <h3 style="font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:12px">💡 AI Insights</h3>
+        <div id="insights-list"></div>
+      </div>
+
+      <!-- Recommendations Section -->
+      <div id="recs-section" style="display:none">
+        <div class="d-flex align-center justify-between mb-md">
+          <h2 style="font-family:var(--font-display);font-size:18px;font-weight:700">🎯 Top Recommendations</h2>
+          <a href="ai.html" class="btn btn-primary btn-sm" style="font-size:12px;padding:6px 14px">
+            Chat with AI →
+          </a>
+        </div>
+        <div id="recs-container"></div>
+      </div>
+    </div>
+
+    <!-- Empty State (before analysis) -->
+    <div id="empty-state" class="empty-state">
+      <div class="empty-state-icon">🏦</div>
+      <h3>Welcome to IDBI AI Wealth Companion</h3>
+      <p>Fill in the customer profile above and click <strong>Analyse Profile</strong> to see the financial health score, detected events, and personalised product recommendations.</p>
+      <br/>
+      <p style="font-size:12px">Or use <strong>Process Transactions</strong> in the Intelligence tab to analyse 6 months of raw transaction data automatically.</p>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<script src="api.js"></script>
+<script>
+// ── Page Logic ─────────────────────────────────────────────────────────────
+
+let currentProfile = null;
+
+// Check API health on load
+document.addEventListener('DOMContentLoaded', async () => {
+  await updateApiStatus();
+  setInterval(updateApiStatus, 15000);
+});
+
+async function updateApiStatus() {
+  const result = await IDBI.api.checkHealth();
+  const el = document.getElementById('api-status');
+  const textEl = document.getElementById('api-status-text');
+
+  if (result.companion_ready) {
+    el.classList.remove('offline');
+    textEl.textContent = 'API Online';
+    IDBI.state.apiOnline = true;
+  } else {
+    el.classList.add('offline');
+    textEl.textContent = 'API Offline';
+    IDBI.state.apiOnline = false;
+  }
+}
+
+function toggleForm() {
+  const form = document.getElementById('profile-form');
+  const btn = document.getElementById('toggle-form-btn');
+  const hidden = form.style.display === 'none';
+  form.style.display = hidden ? 'block' : 'none';
+  btn.textContent = hidden ? 'Hide ▲' : 'Show ▼';
+}
+
+function loadSampleProfile() {
+  document.getElementById('inp-cid').value = 'CUST_1001';
+  document.getElementById('inp-name').value = 'Arun Kumar';
+  document.getElementById('inp-health').value = '78';
+  document.getElementById('inp-income').value = '60000';
+  document.getElementById('inp-expenses').value = '38000';
+  document.getElementById('inp-savings').value = '12000';
+  document.getElementById('inp-balance').value = '95000';
+  document.getElementById('inp-loans').value = '0';
+  document.getElementById('inp-behavior').value = 'Balanced Saver';
+  document.getElementById('inp-events').value = 'salary_credited, savings_improved';
+  IDBI.utils.showToast('Sample profile loaded', 'success');
+}
+
+async function loadAndAnalyze() {
+  if (!IDBI.state.apiOnline) {
+    IDBI.utils.showToast('Backend is offline. Start uvicorn first.', 'error');
+    return;
+  }
+
+  const profile = buildProfileFromForm();
+  if (!profile) return;
+
+  setLoading(true);
+
+  const result = await IDBI.api.analyzeProfile(profile);
+
+  setLoading(false);
+
+  if (result.status !== 'success') {
+    IDBI.utils.showToast(result.error || 'Analysis failed', 'error');
+    return;
+  }
+
+  currentProfile = profile;
+  renderDashboard(result.data, profile);
+  IDBI.utils.showToast('Profile analysed successfully!', 'success');
+}
+
+function buildProfileFromForm() {
+  const events = document.getElementById('inp-events').value
+    .split(',').map(e => e.trim()).filter(Boolean);
+
+  return {
+    customerId: document.getElementById('inp-cid').value.trim(),
+    name: document.getElementById('inp-name').value.trim(),
+    financialHealth: parseFloat(document.getElementById('inp-health').value),
+    income: parseFloat(document.getElementById('inp-income').value),
+    expenses: parseFloat(document.getElementById('inp-expenses').value),
+    savings: parseFloat(document.getElementById('inp-savings').value),
+    averageBalance: parseFloat(document.getElementById('inp-balance').value),
+    loans: parseFloat(document.getElementById('inp-loans').value) || 0,
+    behavior: document.getElementById('inp-behavior').value,
+    events: events,
+    insights: [],
+  };
+}
+
+function setLoading(loading) {
+  const btn = document.getElementById('analyze-btn');
+  const spinner = document.getElementById('analyze-spinner');
+  btn.disabled = loading;
+  spinner.classList.toggle('d-none', !loading);
+}
+
+function renderDashboard(data, profile) {
+  // Show health section
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('health-section').style.display = 'block';
+
+  // Sidebar
+  document.getElementById('sb-name').textContent = data.customer?.name || profile.name;
+  document.getElementById('sb-id').textContent = data.customer?.id || profile.customerId;
+
+  // Page header
+  document.getElementById('page-title').textContent = `${data.customer?.name || profile.name}'s Dashboard`;
+  document.getElementById('page-subtitle').textContent =
+    `Last analysed just now · ${data.detected_events?.length || 0} events detected`;
+
+  // Health ring
+  const health = data.customer?.health_score || profile.financialHealth;
+  const tier = IDBI.utils.getHealthTier(health);
+  IDBI.utils.renderHealthRing(Math.round(health), 'health-ring');
+
+  // Tier badge
+  const badge = document.getElementById('health-tier-badge');
+  badge.className = `health-tier-badge health-tier-${tier.cls}`;
+  badge.textContent = tier.label;
+
+  // Customer info
+  document.getElementById('health-customer-name').textContent = data.customer?.name || profile.name;
+  document.getElementById('health-behavior').textContent =
+    `${data.customer?.behavior || profile.behavior || 'Balanced Saver'} · Health Tier: ${tier.label}`;
+
+  // Saving rate & surplus
+  const savingRate = data.customer?.saving_rate ||
+    (profile.savings / profile.income * 100).toFixed(1);
+  const surplus = data.customer?.surplus ||
+    Math.max(0, profile.income - profile.expenses);
+  const avgBal = data.context_data?.averageBalance || profile.averageBalance;
+
+  document.getElementById('saving-rate').textContent = `${parseFloat(savingRate).toFixed(1)}%`;
+  document.getElementById('monthly-surplus').textContent = IDBI.utils.formatINR(surplus);
+  document.getElementById('avg-balance-display').textContent = IDBI.utils.formatINR(avgBal || profile.averageBalance);
+
+  // Events
+  const eventsContainer = document.getElementById('events-section');
+  eventsContainer.innerHTML = '';
+  const events = data.detected_events || profile.events || [];
+  if (events.length > 0) {
+    events.forEach(ev => {
+      const tag = document.createElement('span');
+      tag.className = 'event-tag';
+      tag.textContent = `⚡ ${ev.replace(/_/g, ' ')}`;
+      eventsContainer.appendChild(tag);
+    });
+  }
+
+  // Metrics
+  document.getElementById('met-income').textContent = IDBI.utils.formatINR(profile.income);
+  document.getElementById('met-expenses').textContent = IDBI.utils.formatINR(profile.expenses);
+  document.getElementById('met-expenses-sub').textContent =
+    `${(profile.expenses / profile.income * 100).toFixed(0)}% of income`;
+  document.getElementById('met-savings').textContent = IDBI.utils.formatINR(profile.savings);
+  document.getElementById('met-savings-sub').textContent =
+    `${savingRate}% saving rate`;
+  document.getElementById('met-balance').textContent = IDBI.utils.formatINR(profile.averageBalance);
+
+  // Insights
+  const insights = data.context_data?.insights_summary
+    ? [data.context_data.insights_summary]
+    : (profile.insights || []);
+
+  if (insights.length > 0) {
+    const insightsCard = document.getElementById('insights-card');
+    insightsCard.style.display = 'block';
+    const list = document.getElementById('insights-list');
+    list.innerHTML = insights.map(i => `
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:13px;color:var(--text-secondary)">
+        <span style="color:var(--brand-primary);margin-top:1px">→</span><span>${i}</span>
+      </div>
+    `).join('');
+  }
+
+  // Recommendations
+  const recs = data.top_recommendations || [];
+  if (recs.length > 0) {
+    const recsSection = document.getElementById('recs-section');
+    recsSection.style.display = 'block';
+    const container = document.getElementById('recs-container');
+    container.innerHTML = '';
+
+    recs.forEach(rec => {
+      const card = IDBI.utils.renderRecommendationCard(
+        rec,
+        (r) => {
+          window.location.href = `ai.html?event=${events[0] || 'salary_credited'}&product=${r.product_id}`;
+        },
+        async (r) => {
+          const result = await IDBI.api.getExplanation(profile, r.product_id, events[0] || 'salary_credited');
+          if (result.data?.explanation) {
+            showExplanationModal(r.product_name, result.data.explanation);
+          }
+        }
+      );
+      container.appendChild(card);
+    });
+  }
+
+  toggleForm();
+}
+
+function showExplanationModal(productName, exp) {
+  const existing = document.getElementById('explanation-modal');
+  if (existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'explanation-modal';
+  modal.style.cssText = `
+    position:fixed;inset:0;background:rgba(0,0,0,0.7);
+    display:flex;align-items:center;justify-content:center;z-index:9998;
+    padding:24px;animation:messageSlide 0.3s ease
+  `;
+  modal.innerHTML = `
+    <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--border-radius-xl);
+      padding:var(--spacing-xl);max-width:560px;width:100%;position:relative;box-shadow:var(--shadow-lg)">
+      <button onclick="this.closest('#explanation-modal').remove()"
+        style="position:absolute;top:16px;right:16px;background:none;border:none;
+        color:var(--text-muted);font-size:20px;cursor:pointer">✕</button>
+      <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+        color:var(--brand-primary);margin-bottom:8px">💡 Why This Product?</div>
+      <h3 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:16px">${productName}</h3>
+      <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:8px">${exp.headline || ''}</div>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:16px">${exp.body || ''}</p>
+      ${exp.benefits && exp.benefits.length > 0 ? `
+        <div style="margin-bottom:16px">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Key Benefits</div>
+          ${exp.benefits.map(b => `
+            <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);margin-bottom:4px">
+              <span style="color:var(--success)">✓</span>${b}
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+      ${exp.risk_disclosure ? `
+        <div style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);
+          border-radius:var(--border-radius-md);padding:12px;font-size:12px;color:var(--warning)">
+          ⚠️ ${exp.risk_disclosure}
+        </div>
+      ` : ''}
+      ${exp.confidence_note ? `
+        <div style="font-size:11px;color:var(--text-muted);margin-top:12px;text-align:center">
+          ${exp.confidence_note}
+        </div>
+      ` : ''}
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+}
+
+function scrollToSection(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Store profile for AI chat
+window.addEventListener('beforeunload', () => {
+  if (currentProfile) {
+    sessionStorage.setItem('idbi_profile', JSON.stringify(currentProfile));
+  }
+});
+</script>
+</body>
+</html>

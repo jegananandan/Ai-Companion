@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Intelligence — IDBI Wealth AI</title>
+  <meta name="description" content="Process 6 months of raw transaction data to generate a complete Financial Profile using IDBI AI Wealth Companion's intelligence engine." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <div class="brand-logo">₹</div>
+    <span class="brand-name">IDBI <span>Wealth AI</span></span>
+  </a>
+  <div class="navbar-nav">
+    <a href="index.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="ai.html" class="nav-link"><span class="nav-icon">🤖</span> AI Companion</a>
+    <a href="recommendations.html" class="nav-link"><span class="nav-icon">🏦</span> Products</a>
+    <a href="intelligence.html" class="nav-link active"><span class="nav-icon">⚡</span> Intelligence</a>
+  </div>
+  <div class="navbar-actions">
+    <div class="api-status offline" id="api-status">
+      <span class="status-dot"></span>
+      <span id="api-status-text">Connecting…</span>
+    </div>
+  </div>
+</nav>
+
+<div class="main-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Intelligence</div>
+    <a class="sidebar-item active" onclick="scrollToSection('upload-section')"><span class="item-icon">📤</span> Upload Transactions</a>
+    <a class="sidebar-item" onclick="scrollToSection('profile-output')"><span class="item-icon">📋</span> Generated Profile</a>
+    <a class="sidebar-item" onclick="scrollToSection('pipeline-section')"><span class="item-icon">⚙️</span> Pipeline Details</a>
+
+    <div class="sidebar-section-label" style="margin-top:auto">How It Works</div>
+    <div style="padding:12px 16px;font-size:12px;color:var(--text-muted);line-height:1.8">
+      1. Upload raw transactions<br>
+      2. Intelligence Engine processes<br>
+      3. Financial Profile generated<br>
+      4. AI Companion analyses<br>
+      5. Personalised recommendations
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="page-header">
+      <h1>⚡ Financial Intelligence Engine</h1>
+      <p class="page-subtitle">Process 6 months of raw transactions → Generate complete Financial Profile</p>
+    </div>
+
+    <!-- Upload Section -->
+    <div id="upload-section" class="card mb-lg">
+      <h2 style="font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:4px">Process Transaction Data</h2>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px">
+        Upload a JSON file with transaction records or use the sample 6-month dataset for Arun Kumar.
+      </p>
+
+      <div class="grid-2 mb-lg">
+        <div class="form-group">
+          <label class="form-label" for="intel-cid">Customer ID</label>
+          <input id="intel-cid" class="form-control" value="CUST_1001" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="intel-name">Customer Name</label>
+          <input id="intel-name" class="form-control" value="Arun Kumar" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Transactions (JSON Array)</label>
+        <textarea id="txn-json" class="form-control" rows="10" style="font-family:monospace;font-size:12px;resize:vertical"
+          placeholder='[{"date":"2026-01-01","amount":60000,"category":"salary","balance_after":72000},...]'></textarea>
+      </div>
+
+      <div style="display:flex;gap:var(--spacing-sm);flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="processTxns()" id="process-btn">
+          <span id="proc-spinner" class="d-none"><span class="spinner" style="width:16px;height:16px;border-width:2px"></span></span>
+          ⚡ Process Transactions
+        </button>
+        <button class="btn btn-secondary" onclick="loadSampleData()">Load Sample (6 months)</button>
+        <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Pipeline Cards -->
+    <div id="pipeline-section" class="metrics-grid mb-lg">
+      <div class="metric-card" style="--icon-bg:rgba(245,166,35,0.1)">
+        <div class="metric-icon">📥</div>
+        <div class="metric-label">Transaction Parser</div>
+        <div class="metric-value" id="pipe-txns" style="font-size:20px">—</div>
+        <div class="metric-sub">Normalized records</div>
+      </div>
+      <div class="metric-card" style="--icon-bg:rgba(0,217,126,0.1)">
+        <div class="metric-icon">💰</div>
+        <div class="metric-label">Income Calculator</div>
+        <div class="metric-value" id="pipe-income" style="font-size:20px">—</div>
+        <div class="metric-sub">Monthly average</div>
+      </div>
+      <div class="metric-card" style="--icon-bg:rgba(255,69,96,0.1)">
+        <div class="metric-icon">💸</div>
+        <div class="metric-label">Expense Calculator</div>
+        <div class="metric-value" id="pipe-expenses" style="font-size:20px">—</div>
+        <div class="metric-sub">Monthly average</div>
+      </div>
+      <div class="metric-card" style="--icon-bg:rgba(0,212,255,0.1)">
+        <div class="metric-icon">🏦</div>
+        <div class="metric-label">Health Scorer</div>
+        <div class="metric-value" id="pipe-health" style="font-size:20px">—</div>
+        <div class="metric-sub">Composite score / 100</div>
+      </div>
+    </div>
+
+    <!-- Profile Output -->
+    <div id="profile-output" style="display:none">
+      <div class="d-flex align-center justify-between mb-md">
+        <h2 style="font-family:var(--font-display);font-size:18px;font-weight:700">📋 Generated Financial Profile</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="sendToAI()">🤖 Send to AI Companion →</button>
+          <button class="btn btn-ghost" onclick="copyProfile()">📋 Copy JSON</button>
+        </div>
+      </div>
+
+      <!-- Profile Summary -->
+      <div class="health-score-container mb-lg">
+        <div id="intel-health-ring" style="display:flex;align-items:center;justify-content:center;min-width:130px"></div>
+        <div class="health-info">
+          <div id="intel-tier-badge" class="health-tier-badge"></div>
+          <h3 id="intel-customer-name" style="font-family:var(--font-display);font-size:20px;font-weight:700;margin:6px 0 4px"></h3>
+          <p id="intel-behavior" style="font-size:14px;color:var(--text-secondary);margin-bottom:12px"></p>
+          <div id="intel-events" class="events-container"></div>
+        </div>
+      </div>
+
+      <!-- Breakdown -->
+      <div class="grid-2 mb-lg">
+        <!-- Expense Breakdown -->
+        <div class="card">
+          <h3 style="font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:16px">💸 Expense Breakdown</h3>
+          <div id="expense-breakdown"></div>
+        </div>
+
+        <!-- Insights -->
+        <div class="card">
+          <h3 style="font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:16px">💡 AI Insights</h3>
+          <div id="intel-insights"></div>
+        </div>
+      </div>
+
+      <!-- Raw JSON Output -->
+      <div class="card">
+        <div class="d-flex align-center justify-between mb-md">
+          <h3 style="font-family:var(--font-display);font-size:14px;font-weight:700">Raw Profile JSON</h3>
+          <button class="btn btn-ghost" style="font-size:12px;padding:4px 10px" onclick="toggleJson()">Toggle ▾</button>
+        </div>
+        <pre id="raw-json" style="font-size:11px;color:var(--text-secondary);overflow-x:auto;max-height:300px;display:none;background:rgba(0,0,0,0.2);padding:12px;border-radius:8px;"></pre>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<script src="api.js"></script>
+<script>
+let generatedProfile = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await updateApiStatus();
+});
+
+async function updateApiStatus() {
+  const result = await IDBI.api.checkHealth();
+  const el = document.getElementById('api-status');
+  const textEl = document.getElementById('api-status-text');
+  if (result.companion_ready) {
+    el.classList.remove('offline');
+    textEl.textContent = 'API Online';
+    IDBI.state.apiOnline = true;
+  } else {
+    el.classList.add('offline');
+    textEl.textContent = 'API Offline';
+    IDBI.state.apiOnline = false;
+  }
+}
+
+async function loadSampleData() {
+  try {
+    const dataPath = isVercel ? '/data/sample_transactions.json' : '../data/sample_transactions.json';
+    const res = await fetch(dataPath);
+    if (!res.ok) throw new Error('File not found');
+    const data = await res.json();
+    document.getElementById('intel-cid').value = data.customerId;
+    document.getElementById('intel-name').value = data.name;
+    document.getElementById('txn-json').value = JSON.stringify(data.transactions, null, 2);
+    IDBI.utils.showToast(`Loaded ${data.transactions.length} sample transactions`, 'success');
+  } catch {
+    // Fallback sample
+    const sample = [
+      {"date":"2026-01-01","amount":60000,"category":"salary","description":"Salary Jan","balance_after":72000},
+      {"date":"2026-01-05","amount":-15000,"category":"rent","description":"Rent Jan","balance_after":57000},
+      {"date":"2026-01-08","amount":-4200,"category":"groceries","description":"Groceries","balance_after":52800},
+      {"date":"2026-01-12","amount":-2800,"category":"dining","description":"Dining Jan","balance_after":50000},
+      {"date":"2026-01-15","amount":-8000,"category":"emi","description":"EMI Jan","balance_after":42000},
+      {"date":"2026-02-01","amount":60000,"category":"salary","description":"Salary Feb","balance_after":95000},
+      {"date":"2026-02-05","amount":-15000,"category":"rent","description":"Rent Feb","balance_after":80000},
+      {"date":"2026-02-10","amount":-3500,"category":"dining","description":"Dining Feb","balance_after":76500},
+      {"date":"2026-02-15","amount":-8000,"category":"emi","description":"EMI Feb","balance_after":68500},
+    ];
+    document.getElementById('txn-json').value = JSON.stringify(sample, null, 2);
+    IDBI.utils.showToast('Loaded minimal sample', 'info');
+  }
+}
+
+function clearForm() {
+  document.getElementById('txn-json').value = '';
+  document.getElementById('profile-output').style.display = 'none';
+  generatedProfile = null;
+  ['pipe-txns','pipe-income','pipe-expenses','pipe-health'].forEach(id => {
+    document.getElementById(id).textContent = '—';
+  });
+}
+
+async function processTxns() {
+  if (!IDBI.state.apiOnline) {
+    IDBI.utils.showToast('Backend is offline. Start uvicorn first.', 'error');
+    return;
+  }
+
+  let transactions;
+  try {
+    transactions = JSON.parse(document.getElementById('txn-json').value);
+  } catch {
+    IDBI.utils.showToast('Invalid JSON — please check the transaction data format.', 'error');
+    return;
+  }
+
+  if (!Array.isArray(transactions) || transactions.length === 0) {
+    IDBI.utils.showToast('Transactions must be a non-empty JSON array.', 'error');
+    return;
+  }
+
+  setLoading(true);
+
+  const result = await IDBI.api.processTransactions({
+    customerId: document.getElementById('intel-cid').value,
+    name: document.getElementById('intel-name').value,
+    transactions,
+  });
+
+  setLoading(false);
+
+  if (result.status !== 'success') {
+    IDBI.utils.showToast(result.error || 'Processing failed', 'error');
+    return;
+  }
+
+  generatedProfile = result.data;
+  renderProfileOutput(generatedProfile, transactions.length);
+  IDBI.utils.showToast('Financial profile generated!', 'success');
+}
+
+function setLoading(loading) {
+  const btn = document.getElementById('process-btn');
+  const spinner = document.getElementById('proc-spinner');
+  btn.disabled = loading;
+  spinner.classList.toggle('d-none', !loading);
+}
+
+function renderProfileOutput(profile, txnCount) {
+  document.getElementById('profile-output').style.display = 'block';
+
+  // Pipeline cards
+  document.getElementById('pipe-txns').textContent = txnCount;
+  document.getElementById('pipe-income').textContent = IDBI.utils.formatINR(profile.income);
+  document.getElementById('pipe-expenses').textContent = IDBI.utils.formatINR(profile.expenses);
+  document.getElementById('pipe-health').textContent = profile.financialHealth;
+
+  // Health ring
+  IDBI.utils.renderHealthRing(profile.financialHealth, 'intel-health-ring');
+
+  // Tier badge
+  const tier = IDBI.utils.getHealthTier(profile.financialHealth);
+  const badge = document.getElementById('intel-tier-badge');
+  badge.className = `health-tier-badge health-tier-${tier.cls}`;
+  badge.textContent = tier.label;
+
+  document.getElementById('intel-customer-name').textContent = profile.name;
+  document.getElementById('intel-behavior').textContent = `${profile.behavior} · ID: ${profile.customerId}`;
+
+  // Events
+  const eventsEl = document.getElementById('intel-events');
+  eventsEl.innerHTML = '';
+  (profile.events || []).forEach(ev => {
+    const tag = document.createElement('span');
+    tag.className = 'event-tag';
+    tag.textContent = `⚡ ${ev.replace(/_/g, ' ')}`;
+    eventsEl.appendChild(tag);
+  });
+
+  // Expense breakdown
+  const breakdown = profile._intelligence?.expense_breakdown || {};
+  const expEl = document.getElementById('expense-breakdown');
+  expEl.innerHTML = '';
+  const sortedCats = Object.entries(breakdown).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const maxVal = sortedCats[0]?.[1] || 1;
+
+  sortedCats.forEach(([cat, amount]) => {
+    const pct = Math.round((amount / maxVal) * 100);
+    expEl.innerHTML += `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+          <span style="color:var(--text-secondary);text-transform:capitalize">${cat}</span>
+          <span style="color:var(--text-primary);font-weight:600">${IDBI.utils.formatINR(amount)}/mo</span>
+        </div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width:${pct}%;background:var(--gradient-gold)"></div></div>
+      </div>
+    `;
+  });
+
+  // Insights
+  const insightsEl = document.getElementById('intel-insights');
+  insightsEl.innerHTML = '';
+  (profile.insights || []).forEach(ins => {
+    insightsEl.innerHTML += `
+      <div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;font-size:13px;color:var(--text-secondary)">
+        <span style="color:var(--brand-primary);margin-top:1px">→</span><span>${ins}</span>
+      </div>
+    `;
+  });
+
+  // Raw JSON
+  document.getElementById('raw-json').textContent = JSON.stringify(profile, null, 2);
+
+  profile.scrollIntoView && document.getElementById('profile-output').scrollIntoView({ behavior: 'smooth' });
+}
+
+function sendToAI() {
+  if (!generatedProfile) return;
+  sessionStorage.setItem('idbi_profile', JSON.stringify(generatedProfile));
+  window.location.href = 'ai.html';
+}
+
+function copyProfile() {
+  if (!generatedProfile) return;
+  navigator.clipboard.writeText(JSON.stringify(generatedProfile, null, 2));
+  IDBI.utils.showToast('Profile JSON copied to clipboard', 'success');
+}
+
+function toggleJson() {
+  const el = document.getElementById('raw-json');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function scrollToSection(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

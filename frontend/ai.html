@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Companion — IDBI Wealth AI</title>
+  <meta name="description" content="Chat with IDBI AI Wealth Companion. Receive proactive, context-aware financial advice and personalised banking product recommendations." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="index.html" class="navbar-brand">
+    <div class="brand-logo">₹</div>
+    <span class="brand-name">IDBI <span>Wealth AI</span></span>
+  </a>
+  <div class="navbar-nav">
+    <a href="index.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+    <a href="ai.html" class="nav-link active"><span class="nav-icon">🤖</span> AI Companion</a>
+    <a href="recommendations.html" class="nav-link"><span class="nav-icon">🏦</span> Products</a>
+    <a href="intelligence.html" class="nav-link"><span class="nav-icon">⚡</span> Intelligence</a>
+  </div>
+  <div class="navbar-actions">
+    <div class="api-status offline" id="api-status">
+      <span class="status-dot"></span>
+      <span id="api-status-text">Connecting…</span>
+    </div>
+  </div>
+</nav>
+
+<!-- Layout -->
+<div class="main-layout">
+
+  <!-- Sidebar: Profile -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Customer</div>
+    <div class="p-md">
+      <div class="form-group">
+        <label class="form-label" for="sb-cid">Customer ID</label>
+        <input id="sb-cid" class="form-control" type="text" value="CUST_1001" style="font-size:13px" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sb-name-in">Name</label>
+        <input id="sb-name-in" class="form-control" type="text" value="Arun Kumar" style="font-size:13px" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sb-health">Health Score</label>
+        <input id="sb-health" class="form-control" type="number" value="78" style="font-size:13px" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sb-income">Income (₹)</label>
+        <input id="sb-income" class="form-control" type="number" value="60000" style="font-size:13px" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sb-expenses">Expenses (₹)</label>
+        <input id="sb-expenses" class="form-control" type="number" value="38000" style="font-size:13px" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sb-savings">Savings (₹)</label>
+        <input id="sb-savings" class="form-control" type="number" value="12000" style="font-size:13px" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sb-balance">Avg Balance (₹)</label>
+        <input id="sb-balance" class="form-control" type="number" value="95000" style="font-size:13px" />
+      </div>
+
+      <div class="sidebar-section-label" style="padding-left:0;margin-top:0">Conversation</div>
+      <button class="btn btn-primary w-full" id="start-btn" onclick="startConversation()" style="font-size:13px">
+        🚀 Start Conversation
+      </button>
+      <button class="btn btn-ghost w-full" onclick="resetConversation()" style="font-size:12px;margin-top:8px">
+        🔄 Reset Chat
+      </button>
+    </div>
+  </aside>
+
+  <!-- Chat Area -->
+  <main class="content" style="padding:var(--spacing-lg);display:flex;flex-direction:column;max-width:none;flex:1">
+    <div class="ai-chat-container">
+
+      <!-- Chat Header -->
+      <div class="chat-header">
+        <div class="ai-avatar">🤖</div>
+        <div class="ai-info">
+          <h3>IDBI Wealth AI</h3>
+          <p id="ai-status-text">Ready — click "Start Conversation" to begin</p>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <span id="conversation-phase-badge" class="badge badge-gold" style="display:none">Phase 1</span>
+          <span id="event-badge" class="badge badge-info" style="display:none"></span>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chat-messages">
+        <!-- Welcome message -->
+        <div class="message ai" id="welcome-msg">
+          <div class="msg-avatar">🤖</div>
+          <div>
+            <div class="msg-bubble">
+              👋 Hello! I'm your <strong>IDBI AI Wealth Companion</strong>.<br><br>
+              I analyse your financial behaviour and proactively suggest the right products at the right time.<br><br>
+              Configure your profile in the sidebar and click <strong>Start Conversation</strong> to see how I work.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations panel (shown when available) -->
+      <div id="recommendations-panel" style="display:none;padding:16px;border-top:1px solid var(--border-color);max-height:300px;overflow-y:auto">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--brand-primary);margin-bottom:12px">
+          🎯 Personalised Recommendations
+        </div>
+        <div id="rec-cards-container"></div>
+      </div>
+
+      <!-- Quick Replies -->
+      <div class="quick-replies" id="quick-replies" aria-label="Quick reply options"></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<script src="api.js"></script>
+<script>
+// ── Conversation State ─────────────────────────────────────────────────────
+
+let conversationContext = null;
+let currentProfile = null;
+let phase = 0;
+
+// ── Init ───────────────────────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // Load profile from session storage (set by dashboard)
+  const stored = sessionStorage.getItem('idbi_profile');
+  if (stored) {
+    const prof = JSON.parse(stored);
+    document.getElementById('sb-cid').value = prof.customerId || 'CUST_1001';
+    document.getElementById('sb-name-in').value = prof.name || 'Arun Kumar';
+    document.getElementById('sb-health').value = prof.financialHealth || 78;
+    document.getElementById('sb-income').value = prof.income || 60000;
+    document.getElementById('sb-expenses').value = prof.expenses || 38000;
+    document.getElementById('sb-savings').value = prof.savings || 12000;
+    document.getElementById('sb-balance').value = prof.averageBalance || 95000;
+  }
+
+  // Check URL params for direct start
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('event')) {
+    await updateApiStatus();
+    if (IDBI.state.apiOnline) {
+      setTimeout(() => startConversation(), 500);
+    }
+  }
+
+  await updateApiStatus();
+  setInterval(updateApiStatus, 15000);
+});
+
+async function updateApiStatus() {
+  const result = await IDBI.api.checkHealth();
+  const el = document.getElementById('api-status');
+  const textEl = document.getElementById('api-status-text');
+  if (result.companion_ready) {
+    el.classList.remove('offline');
+    textEl.textContent = 'API Online';
+    IDBI.state.apiOnline = true;
+  } else {
+    el.classList.add('offline');
+    textEl.textContent = 'API Offline';
+    IDBI.state.apiOnline = false;
+  }
+}
+
+// ── Start Conversation ─────────────────────────────────────────────────────
+
+async function startConversation() {
+  if (!IDBI.state.apiOnline) {
+    IDBI.utils.showToast('Backend is offline. Run: uvicorn backend.app:app --reload', 'error', 5000);
+    return;
+  }
+
+  currentProfile = buildProfile();
+  resetConversation(false);
+
+  document.getElementById('ai-status-text').textContent = 'AI is thinking…';
+  showTypingIndicator();
+
+  const result = await IDBI.api.processProfile(currentProfile);
+  hideTypingIndicator();
+
+  if (result.status !== 'success') {
+    document.getElementById('ai-status-text').textContent = 'Error — see toast';
+    IDBI.utils.showToast(result.error || 'Failed to process profile', 'error');
+    return;
+  }
+
+  const data = result.data;
+  conversationContext = buildInitialContext(currentProfile, data);
+  phase = data.phase || 1;
+
+  renderAIMessage(data.message, data.confidence, data.tone);
+  renderQuickReplies(data.quickReplies);
+  updatePhaseIndicator(phase, data.event_type);
+
+  // Show recommendations if available
+  if (data.recommendationAvailable && data.recommendations?.length > 0) {
+    showRecommendations(data.recommendations);
+  }
+
+  document.getElementById('ai-status-text').textContent =
+    `Discussing: ${data.event_type?.replace(/_/g, ' ') || 'financial overview'}`;
+  IDBI.state.conversationContext = conversationContext;
+}
+
+// ── Send Reply ─────────────────────────────────────────────────────────────
+
+async function sendReply(replyText) {
+  if (!conversationContext || !currentProfile) {
+    IDBI.utils.showToast('Please start a conversation first.', 'info');
+    return;
+  }
+
+  // Render user message
+  renderUserMessage(replyText);
+  clearQuickReplies();
+
+  // Update context
+  conversationContext.last_reply = replyText;
+  document.getElementById('ai-status-text').textContent = 'AI is thinking…';
+  showTypingIndicator();
+
+  const result = await IDBI.api.sendReply(currentProfile, conversationContext, replyText);
+  hideTypingIndicator();
+
+  if (result.status !== 'success') {
+    IDBI.utils.showToast(result.error || 'Reply failed', 'error');
+    return;
+  }
+
+  const data = result.data;
+  conversationContext = updateContext(conversationContext, data, replyText);
+  phase = data.phase || phase;
+
+  renderAIMessage(data.message, data.confidence, data.tone);
+  renderQuickReplies(data.quickReplies);
+  updatePhaseIndicator(phase, conversationContext.event);
+
+  if (data.recommendations?.length > 0) {
+    showRecommendations(data.recommendations);
+  }
+
+  if (data.nextAction === 'end_conversation') {
+    document.getElementById('ai-status-text').textContent = 'Conversation complete';
+    setTimeout(() => {
+      renderSystemMessage('💫 Thank you! Start a new conversation anytime.');
+    }, 500);
+  } else {
+    document.getElementById('ai-status-text').textContent = 'Awaiting your response';
+  }
+}
+
+// ── Render Functions ───────────────────────────────────────────────────────
+
+function renderAIMessage(message, confidence, tone) {
+  const container = document.getElementById('chat-messages');
+  const toneEmojis = {
+    celebratory: '🎉', empathetic: '🤝', advisory: '💡',
+    urgent: '⚠️', analytical: '📊', encouraging: '💪'
+  };
+  const emoji = toneEmojis[tone] || '🤖';
+
+  const el = document.createElement('div');
+  el.className = 'message ai';
+  el.innerHTML = `
+    <div class="msg-avatar">${emoji}</div>
+    <div>
+      <div class="msg-bubble">${message.replace(/\n/g, '<br>')}</div>
+      ${confidence ? `<div class="msg-confidence">Confidence: ${Math.round(confidence * 100)}%</div>` : ''}
+    </div>
+  `;
+  container.appendChild(el);
+  scrollToBottom();
+}
+
+function renderUserMessage(text) {
+  const container = document.getElementById('chat-messages');
+  const el = document.createElement('div');
+  el.className = 'message user';
+  el.innerHTML = `
+    <div class="msg-avatar">👤</div>
+    <div><div class="msg-bubble">${text}</div></div>
+  `;
+  container.appendChild(el);
+  scrollToBottom();
+}
+
+function renderSystemMessage(text) {
+  const container = document.getElementById('chat-messages');
+  const el = document.createElement('div');
+  el.style.cssText = 'text-align:center;font-size:12px;color:var(--text-muted);padding:8px;';
+  el.textContent = text;
+  container.appendChild(el);
+  scrollToBottom();
+}
+
+let typingEl = null;
+function showTypingIndicator() {
+  const container = document.getElementById('chat-messages');
+  typingEl = document.createElement('div');
+  typingEl.className = 'message ai';
+  typingEl.id = 'typing-indicator';
+  typingEl.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="typing-indicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  `;
+  container.appendChild(typingEl);
+  scrollToBottom();
+}
+
+function hideTypingIndicator() {
+  document.getElementById('typing-indicator')?.remove();
+}
+
+function renderQuickReplies(replies) {
+  const container = document.getElementById('quick-replies');
+  container.innerHTML = '';
+  if (!replies || replies.length === 0) return;
+
+  replies.forEach(reply => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-reply-btn';
+    btn.textContent = reply;
+    btn.id = `qr-${reply.replace(/\s+/g, '-').toLowerCase()}`;
+    btn.addEventListener('click', () => {
+      btn.style.opacity = '0.5';
+      btn.disabled = true;
+      sendReply(reply);
+    });
+    container.appendChild(btn);
+  });
+}
+
+function clearQuickReplies() {
+  document.getElementById('quick-replies').innerHTML = '';
+}
+
+function showRecommendations(recs) {
+  const panel = document.getElementById('recommendations-panel');
+  const container = document.getElementById('rec-cards-container');
+  container.innerHTML = '';
+
+  recs.forEach(rec => {
+    const card = IDBI.utils.renderRecommendationCard(
+      rec,
+      (r) => {
+        renderSystemMessage(`✅ Starting ${r.product_name} application flow…`);
+        IDBI.utils.showToast(`Opening ${r.product_name} application`, 'success');
+      },
+      async (r) => {
+        if (!currentProfile) return;
+        const res = await IDBI.api.getExplanation(
+          currentProfile, r.product_id, conversationContext?.event || 'salary_credited'
+        );
+        if (res.data?.explanation) {
+          appendExplanationInChat(r.product_name, res.data.explanation);
+        }
+      }
+    );
+    card.style.marginBottom = '12px';
+    container.appendChild(card);
+  });
+
+  panel.style.display = 'block';
+}
+
+function appendExplanationInChat(productName, exp) {
+  const container = document.getElementById('chat-messages');
+  const el = document.createElement('div');
+  el.className = 'message ai';
+  el.innerHTML = `
+    <div class="msg-avatar">💡</div>
+    <div class="msg-bubble" style="max-width:400px">
+      <strong>${productName}</strong><br><br>
+      ${exp.headline ? `<em>${exp.headline}</em><br><br>` : ''}
+      ${exp.body || ''}
+      ${exp.benefits?.length > 0 ? `
+        <div style="margin-top:10px">
+          ${exp.benefits.slice(0,3).map(b => `<div style="font-size:12px;margin-top:4px">✓ ${b}</div>`).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+  container.appendChild(el);
+  scrollToBottom();
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────
+
+function scrollToBottom() {
+  const container = document.getElementById('chat-messages');
+  container.scrollTop = container.scrollHeight;
+}
+
+function updatePhaseIndicator(p, event) {
+  const badge = document.getElementById('conversation-phase-badge');
+  const eventBadge = document.getElementById('event-badge');
+  badge.style.display = 'inline-flex';
+  badge.textContent = `Phase ${p}`;
+  if (event) {
+    eventBadge.style.display = 'inline-flex';
+    eventBadge.textContent = event.replace(/_/g, ' ');
+  }
+}
+
+function resetConversation(clearMessages = true) {
+  if (clearMessages) {
+    const container = document.getElementById('chat-messages');
+    container.innerHTML = '';
+    const welcomeEl = document.createElement('div');
+    welcomeEl.className = 'message ai';
+    welcomeEl.innerHTML = `
+      <div class="msg-avatar">🤖</div>
+      <div><div class="msg-bubble">Chat reset. Click <strong>Start Conversation</strong> to begin a new session.</div></div>
+    `;
+    container.appendChild(welcomeEl);
+  }
+
+  conversationContext = null;
+  clearQuickReplies();
+
+  document.getElementById('recommendations-panel').style.display = 'none';
+  document.getElementById('conversation-phase-badge').style.display = 'none';
+  document.getElementById('event-badge').style.display = 'none';
+  document.getElementById('ai-status-text').textContent = 'Ready — click "Start Conversation"';
+}
+
+function buildProfile() {
+  return {
+    customerId: document.getElementById('sb-cid').value,
+    name: document.getElementById('sb-name-in').value,
+    financialHealth: parseFloat(document.getElementById('sb-health').value),
+    income: parseFloat(document.getElementById('sb-income').value),
+    expenses: parseFloat(document.getElementById('sb-expenses').value),
+    savings: parseFloat(document.getElementById('sb-savings').value),
+    averageBalance: parseFloat(document.getElementById('sb-balance').value),
+  };
+}
+
+function buildInitialContext(profile, data) {
+  return {
+    customerId: profile.customerId,
+    event: data.event_type || 'salary_credited',
+    current_phase: data.phase || 1,
+    last_reply: null,
+    recommendation_shown: data.recommendationAvailable || false,
+    recommendation_declined: false,
+    session_data: {},
+  };
+}
+
+function updateContext(ctx, data, reply) {
+  return {
+    ...ctx,
+    current_phase: data.phase || ctx.current_phase + 1,
+    last_reply: reply,
+    recommendation_shown: ctx.recommendation_shown || (data.recommendations?.length > 0),
+  };
+}
+</script>
+</body>
+</html>

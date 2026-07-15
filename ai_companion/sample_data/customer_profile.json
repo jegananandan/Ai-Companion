@@ -1,0 +1,17 @@
+{
+  "customerId": "1001",
+  "name": "Arun",
+  "financialHealth": 82,
+  "income": 60000,
+  "expenses": 42000,
+  "savings": 12000,
+  "averageBalance": 95000,
+  "behavior": "Balanced Saver",
+  "events": [
+    "salary_credited"
+  ],
+  "insights": [
+    "Savings improved by 8%",
+    "Dining expenses reduced by 12%"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "event": "loan_prepayment_opportunity",
+  "trigger_condition": "averageBalance > loan_outstanding_balance * 0.5 AND financialHealth >= 70",
+  "priority": 2,
+  "tone": "strategic_empowering",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "prepayment_opportunity",
+      "condition": "always",
+      "message_template": "Hi {name}! Did you know you have enough balance to prepay part of your loan? Prepaying even ₹{suggested_prepayment} now could save you ₹{interest_savings} in interest. Want to explore this?",
+      "quickReplies": ["Tell Me More", "How Much Can I Save?", "Not Now"],
+      "recommendationAvailable": true,
+      "confidence": 0.88,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "explain_savings",
+      "condition": "user_selected == 'Tell Me More' OR user_selected == 'How Much Can I Save?'",
+      "message_template": "Your loan balance is ₹{loan_outstanding}. Prepaying ₹{suggested_prepayment} now would reduce your tenure by {months_reduced} months and save ₹{interest_savings} in total interest. That's a guaranteed return of {interest_rate}%. Want to proceed?",
+      "quickReplies": ["Proceed With Prepayment", "Know Why This Works", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.90,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "not_now",
+      "condition": "user_selected == 'Not Now'",
+      "message_template": "No problem, {name}! I'll keep track of when the next good prepayment window opens up. Every payment you make is already getting you closer! 💪",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "prepayment_recommendation",
+      "condition": "user_selected == 'Proceed With Prepayment' OR user_selected == 'Know Why This Works'",
+      "message_template": "Loan Prepayment is essentially a risk-free investment — the interest rate you avoid IS your return. For your {loan_type} at {interest_rate}%, prepaying beats most savings options. Ready to proceed?",
+      "quickReplies": ["Start Now", "Know More", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.92,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "You may have an opportunity to prepay part of your loan and save on interest, {name}.",
+  "fallback_quickReplies": ["Tell Me More", "Not Now"]
+}

@@ -1,0 +1,60 @@
+{
+  "event": "investment_ready",
+  "trigger_condition": "financialHealth >= 75 AND savings > 15% of income AND averageBalance > 2x income AND no recent investment events",
+  "priority": 2,
+  "tone": "enthusiastic_measured",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "readiness_signal",
+      "condition": "always",
+      "message_template": "Great news, {name}! Your financial health score of {financialHealth}/100 puts you in an excellent position to start growing your wealth. You've earned this opportunity. Want to explore?",
+      "quickReplies": ["Let's Explore", "Tell Me More", "Not Now"],
+      "recommendationAvailable": true,
+      "confidence": 0.93,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "explain_readiness",
+      "condition": "user_selected == 'Let\\'s Explore' OR user_selected == 'Tell Me More'",
+      "message_template": "You save about {saving_rate}% of your income monthly, your balance is strong at ₹{averageBalance}, and your expenses are stable. This is the perfect foundation to invest. How much risk are you comfortable with?",
+      "quickReplies": ["Low Risk", "Medium Risk", "I'll Decide Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.91,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "not_now",
+      "condition": "user_selected == 'Not Now'",
+      "message_template": "No rush, {name}! Your financial position will only get stronger. I'll remind you when the timing feels even better. 😊",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "low_risk_recommendation",
+      "condition": "user_selected == 'Low Risk'",
+      "message_template": "For low risk, I recommend a Fixed Deposit of ₹{fd_amount} at 7.2% for 1 year — guaranteed returns, no market risk. Perfect for your first investment. Want to know more?",
+      "quickReplies": ["Know Why", "Start Now", "Compare Options"],
+      "recommendationAvailable": true,
+      "confidence": 0.90,
+      "nextAction": "load_recommendation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "medium_risk_recommendation",
+      "condition": "user_selected == 'Medium Risk'",
+      "message_template": "For medium risk, I recommend a SIP of ₹{sip_amount}/month in a balanced mutual fund — historically 10–12% annual returns. It's diversified and flexible. Want the full breakdown?",
+      "quickReplies": ["Know Why", "Start Now", "Compare Options"],
+      "recommendationAvailable": true,
+      "confidence": 0.88,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "You're financially ready to explore investment options, {name}. Great milestone!",
+  "fallback_quickReplies": ["Let's Explore", "Not Now"]
+}

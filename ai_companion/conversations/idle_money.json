@@ -1,0 +1,70 @@
+{
+  "event": "idle_money",
+  "trigger_condition": "averageBalance > 3x monthly income AND no investment products active",
+  "priority": 2,
+  "tone": "opportunity_focused",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "idle_detection",
+      "condition": "always",
+      "message_template": "Hi {name}! I noticed ₹{idle_amount} has been sitting in your savings account for a while. That money could be working harder for you. Interested in seeing how?",
+      "quickReplies": ["Show Me How", "Tell Me More", "Not Interested"],
+      "recommendationAvailable": true,
+      "confidence": 0.91,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "explain_opportunity",
+      "condition": "user_selected == 'Show Me How' OR user_selected == 'Tell Me More'",
+      "message_template": "Savings accounts typically earn 3–4% annually. But with the right product, ₹{idle_amount} could earn up to {potential_return_pct}% more every year — that's ₹{potential_return_amount} extra! Want a recommendation?",
+      "quickReplies": ["Show Recommendations", "Compare Options", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.89,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "not_interested",
+      "condition": "user_selected == 'Not Interested'",
+      "message_template": "Completely fine, {name}! Your savings are safe where they are. I'll check back if a better opportunity comes up. 😊",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 2,
+      "phase_name": "compare_options",
+      "condition": "user_selected == 'Compare Options'",
+      "message_template": "Here's a quick comparison for ₹{idle_amount}: Auto Sweep gives you ~6.5% vs 3.5% in savings. Fixed Deposit gives 7.2% for 1 year. SIP can give 10–12% over 3+ years. Which sounds right for you?",
+      "quickReplies": ["Auto Sweep", "Fixed Deposit", "SIP", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.88,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 3,
+      "phase_name": "recommendation_shown",
+      "condition": "user_selected == 'Show Recommendations'",
+      "message_template": "Given your {behavior} style and ₹{idle_amount} idle, I recommend Auto Sweep — it earns FD-level interest while keeping your money accessible anytime. Want to know why this fits you?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.90,
+      "nextAction": "load_recommendation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "specific_product_selected",
+      "condition": "user_selected in ['Auto Sweep', 'Fixed Deposit', 'SIP']",
+      "message_template": "Great choice! {user_selected} is a smart option for your profile. Let me show you exactly how it would work for ₹{idle_amount}. Want the full details?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.87,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "You have idle funds that could be growing. Want to explore smarter options?",
+  "fallback_quickReplies": ["Show Me How", "Maybe Later"]
+}

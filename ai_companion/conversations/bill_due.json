@@ -1,0 +1,50 @@
+{
+  "event": "bill_due",
+  "trigger_condition": "upcoming bill due within 3 days and sufficient balance exists",
+  "priority": 1,
+  "tone": "practical_reminder",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "bill_reminder",
+      "condition": "always",
+      "message_template": "Reminder, {name}: Your {bill_name} bill of ₹{bill_amount} is due in {days_until_due} day(s). Your balance is ₹{current_balance} — you're all set. Want to pay now or schedule it?",
+      "quickReplies": ["Pay Now", "Schedule It", "Remind Me Tomorrow"],
+      "recommendationAvailable": false,
+      "confidence": 0.97,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "payment_initiated",
+      "condition": "user_selected == 'Pay Now'",
+      "message_template": "Great! I'll connect you to the payment screen for your {bill_name} bill of ₹{bill_amount}. One less thing to worry about! ✅",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "initiate_payment"
+    },
+    {
+      "phase": 2,
+      "phase_name": "schedule_payment",
+      "condition": "user_selected == 'Schedule It'",
+      "message_template": "I'll schedule your {bill_name} payment of ₹{bill_amount} for {due_date}. You'll get a confirmation once it's done. 📅",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "schedule_payment"
+    },
+    {
+      "phase": 2,
+      "phase_name": "remind_tomorrow",
+      "condition": "user_selected == 'Remind Me Tomorrow'",
+      "message_template": "Sure! I'll remind you again tomorrow about your {bill_name} bill. Don't forget — it's due on {due_date}. 🔔",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "set_reminder"
+    }
+  ],
+  "fallback_message": "Your {bill_name} bill of ₹{bill_amount} is due soon, {name}.",
+  "fallback_quickReplies": ["Pay Now", "Remind Me Tomorrow"]
+}

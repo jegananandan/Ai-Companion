@@ -1,0 +1,50 @@
+{
+  "event": "emi_completed",
+  "trigger_condition": "last EMI payment made OR loan balance reaches zero",
+  "priority": 2,
+  "tone": "congratulatory_forward_looking",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "celebrate_completion",
+      "condition": "always",
+      "message_template": "Congratulations, {name}! 🎊 You've successfully completed your EMI payments. That's ₹{emi_amount}/month now freed up in your budget. What would you like to do with it?",
+      "quickReplies": ["Invest It", "Show Recommendations", "Keep Monitoring"],
+      "recommendationAvailable": true,
+      "confidence": 0.96,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "invest_freed_amount",
+      "condition": "user_selected == 'Invest It' OR user_selected == 'Show Recommendations'",
+      "message_template": "Smart move! Redirecting ₹{emi_amount}/month into a good product could grow your wealth significantly. Based on your {behavior} profile, I have the perfect match. Want to see it?",
+      "quickReplies": ["Show Me", "Know Why", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.94,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "keep_monitoring",
+      "condition": "user_selected == 'Keep Monitoring'",
+      "message_template": "Sure, {name}! Enjoy the extra breathing room. I'll suggest the best time to invest that freed-up amount. Great financial milestone! 🏆",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "recommendation_shown",
+      "condition": "user_selected == 'Show Me'",
+      "message_template": "A SIP of ₹{emi_amount}/month in a balanced mutual fund could turn your freed EMI into ₹{projected_value} in {years} years at an estimated {return_pct}% annual return. Want to know why SIP suits you?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.92,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "Congratulations on completing your EMI, {name}! Your budget just got ₹{emi_amount} lighter.",
+  "fallback_quickReplies": ["Invest It", "Keep Monitoring"]
+}

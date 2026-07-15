@@ -1,0 +1,50 @@
+{
+  "event": "shopping_decrease",
+  "trigger_condition": "shopping expenses decreased by >= 15% compared to previous month",
+  "priority": 4,
+  "tone": "positive_reinforcing",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "positive_recognition",
+      "condition": "always",
+      "message_template": "Well done, {name}! 👏 Your shopping expenses dropped by {shopping_change_pct}% this month. You saved an extra ₹{extra_saved}. Want to channel that into something productive?",
+      "quickReplies": ["Yes, Let's Grow It", "Show Details", "Keep Monitoring"],
+      "recommendationAvailable": true,
+      "confidence": 0.88,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "grow_savings",
+      "condition": "user_selected == 'Yes, Let\\'s Grow It'",
+      "message_template": "Love the initiative! With ₹{extra_saved} extra this month, you could start a small SIP or add to an existing RD. Which sounds more interesting to you?",
+      "quickReplies": ["Show SIP Options", "Show RD Options", "Compare Both"],
+      "recommendationAvailable": true,
+      "confidence": 0.87,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "show_details",
+      "condition": "user_selected == 'Show Details'",
+      "message_template": "Shopping went from ₹{previous_shopping} to ₹{current_shopping} — a clean ₹{difference} reduction. Your savings rate this month is {saving_rate}%, up from {previous_saving_rate}%. Excellent trend!",
+      "quickReplies": ["Show Recommendations", "Keep Monitoring", "Not Right Now"],
+      "recommendationAvailable": true,
+      "confidence": 0.85,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 3,
+      "phase_name": "recommendation_shown",
+      "condition": "user_selected in ['Show SIP Options', 'Show RD Options', 'Compare Both', 'Show Recommendations']",
+      "message_template": "Based on your ₹{extra_saved} savings and {behavior} style, I recommend a Recurring Deposit of ₹{rd_amount}/month — it's simple, safe, and compounds beautifully. Want the full details?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.86,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "Your shopping expenses have reduced this month, {name}. Great financial control!",
+  "fallback_quickReplies": ["Show Details", "Keep Monitoring"]
+}

@@ -1,0 +1,60 @@
+{
+  "event": "insurance_gap_detected",
+  "trigger_condition": "no active insurance product AND income > 40000 AND financialHealth >= 60",
+  "priority": 2,
+  "tone": "protective_caring",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "gap_detection",
+      "condition": "always",
+      "message_template": "Hi {name}, I noticed your profile doesn't show any active insurance coverage. With a monthly income of ₹{income}, having protection could be crucial. May I share why it matters?",
+      "quickReplies": ["Yes, Tell Me", "I Have Coverage Elsewhere", "Not Interested"],
+      "recommendationAvailable": true,
+      "confidence": 0.85,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "explain_importance",
+      "condition": "user_selected == 'Yes, Tell Me'",
+      "message_template": "A term insurance of ₹{suggested_coverage} costs just ₹{monthly_premium}/month and protects your family financially if anything unexpected happens. Given your income, this is an essential safety net. Want a recommendation?",
+      "quickReplies": ["Show Recommendations", "Calculate My Need", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.87,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "has_coverage",
+      "condition": "user_selected == 'I Have Coverage Elsewhere'",
+      "message_template": "That's great to hear, {name}! Having external coverage is smart. I'll keep this noted and focus on other financial opportunities for you. 👍",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 2,
+      "phase_name": "not_interested",
+      "condition": "user_selected == 'Not Interested'",
+      "message_template": "Understood, {name}. I'll skip insurance recommendations for now. I'm here for whatever else you need! 😊",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "insurance_recommendation",
+      "condition": "user_selected == 'Show Recommendations'",
+      "message_template": "I recommend a Term Life Insurance with ₹{coverage_amount} cover at just ₹{monthly_premium}/month. At your income level, this gives your family {years_coverage} years of financial protection. Want to know why this matches you?",
+      "quickReplies": ["Know Why", "Get a Quote", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.83,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "I noticed a potential insurance gap in your profile, {name}. Would you like to explore this?",
+  "fallback_quickReplies": ["Yes, Tell Me", "Not Interested"]
+}

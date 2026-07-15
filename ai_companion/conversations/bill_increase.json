@@ -1,0 +1,60 @@
+{
+  "event": "bill_increase",
+  "trigger_condition": "utility or subscription bills increased by >= 10% compared to previous month",
+  "priority": 3,
+  "tone": "informative_helpful",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "bill_alert",
+      "condition": "always",
+      "message_template": "Hi {name}, I noticed your monthly bills have increased by {bill_change_pct}% this month (now ₹{current_bills}). This could affect your savings target. Want a quick look?",
+      "quickReplies": ["Show Details", "It's Expected", "Help Me Adjust"],
+      "recommendationAvailable": false,
+      "confidence": 0.86,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "show_bill_details",
+      "condition": "user_selected == 'Show Details'",
+      "message_template": "Your bills increased from ₹{previous_bills} to ₹{current_bills} this month. The main increase appears to be in {bill_category}. This reduces your monthly surplus by ₹{surplus_reduction}. Want help rebalancing?",
+      "quickReplies": ["Help Me Rebalance", "That's Okay", "Keep Monitoring"],
+      "recommendationAvailable": false,
+      "confidence": 0.83,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "expected_increase",
+      "condition": "user_selected == 'It\\'s Expected'",
+      "message_template": "Understood, {name}! I'll update my tracking with the new baseline. Let me know if anything else changes unexpectedly. 😊",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 2,
+      "phase_name": "help_adjust",
+      "condition": "user_selected == 'Help Me Adjust' OR user_selected == 'Help Me Rebalance'",
+      "message_template": "I can help, {name}! To maintain your savings target, you could adjust your discretionary spending by ₹{adjustment_amount}/month. Or, a Recurring Deposit could automatically set aside savings before you spend. Interested?",
+      "quickReplies": ["Show Recommendations", "Give Me Tips", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.81,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 3,
+      "phase_name": "recommendation_for_bills",
+      "condition": "user_selected == 'Show Recommendations'",
+      "message_template": "A Recurring Deposit of ₹{rd_amount}/month would auto-save your surplus before bills hit. This way, your savings goal stays intact regardless of bill increases. Want to know more?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.79,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "Your bills have increased this month, {name}. I'm monitoring the impact on your savings.",
+  "fallback_quickReplies": ["Show Details", "Keep Monitoring"]
+}

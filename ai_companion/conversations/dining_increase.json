@@ -1,0 +1,50 @@
+{
+  "event": "dining_increase",
+  "trigger_condition": "dining expenses increased by >= 20% compared to previous month",
+  "priority": 4,
+  "tone": "light_analytical",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "dining_flag",
+      "condition": "always",
+      "message_template": "Hey {name}, dining out expenses rose by {dining_change_pct}% this month — up to ₹{dining_amount}. It's a small thing, but over a year it adds up! Want to see the impact?",
+      "quickReplies": ["Show Impact", "It's a Treat", "Help Me Budget"],
+      "recommendationAvailable": false,
+      "confidence": 0.82,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "show_yearly_impact",
+      "condition": "user_selected == 'Show Impact'",
+      "message_template": "If dining stays at this level, you'll spend ₹{annual_dining} on dining this year — that's ₹{annual_overspend} more than your usual. Redirecting even half of that could add ₹{potential_savings} to your savings annually.",
+      "quickReplies": ["Help Me Budget", "Show Recommendations", "It's Worth It"],
+      "recommendationAvailable": true,
+      "confidence": 0.79,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "treat_acknowledgement",
+      "condition": "user_selected == 'It\\'s a Treat' OR user_selected == 'It\\'s Worth It'",
+      "message_template": "You deserve it, {name}! Life's about balance. I'll keep watching the bigger picture and let you know if it starts affecting your goals. Enjoy! 😄",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 2,
+      "phase_name": "budget_help",
+      "condition": "user_selected == 'Help Me Budget'",
+      "message_template": "A dining budget of ₹{suggested_dining_budget}/month would keep you on track. The ₹{savings_difference} saved monthly could go into a Recurring Deposit. Want to see how that grows over time?",
+      "quickReplies": ["Show Recommendations", "Set Budget", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.76,
+      "nextAction": "await_reply"
+    }
+  ],
+  "fallback_message": "Dining expenses went up this month, {name}. Just keeping you informed!",
+  "fallback_quickReplies": ["Show Impact", "It's a Treat"]
+}

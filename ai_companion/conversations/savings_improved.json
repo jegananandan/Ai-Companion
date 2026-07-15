@@ -1,0 +1,60 @@
+{
+  "event": "savings_improved",
+  "trigger_condition": "insights contains savings_improved OR savings increased by >= 5%",
+  "priority": 2,
+  "tone": "celebratory",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "celebrate_savings",
+      "condition": "always",
+      "message_template": "Amazing work, {name}! 🌟 Your savings have improved by {savings_change_pct}% this month. You're building real financial strength here!",
+      "quickReplies": ["Show Details", "Invest This Savings", "Keep Monitoring"],
+      "recommendationAvailable": true,
+      "confidence": 0.92,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "savings_details",
+      "condition": "user_selected == 'Show Details'",
+      "message_template": "Your current savings stand at ₹{savings}, up from last month. Your saving rate is {saving_rate}% of your income — that's {saving_rate_label}! Want to see how to make this grow faster?",
+      "quickReplies": ["Show Recommendations", "Not Right Now", "Keep Monitoring"],
+      "recommendationAvailable": true,
+      "confidence": 0.89,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "invest_savings",
+      "condition": "user_selected == 'Invest This Savings'",
+      "message_template": "Smart thinking! With ₹{savings} saved, there are a few options that could earn you more than a regular savings account. Shall I show you the best match for your profile?",
+      "quickReplies": ["Show Recommendations", "Know Why", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.93,
+      "nextAction": "load_recommendation"
+    },
+    {
+      "phase": 2,
+      "phase_name": "keep_monitoring",
+      "condition": "user_selected == 'Keep Monitoring'",
+      "message_template": "Absolutely, {name}! I'll keep tracking your progress and let you know when there's a great opportunity. Keep up the excellent work! 💪",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "recommendation_shown",
+      "condition": "user_selected == 'Show Recommendations'",
+      "message_template": "Based on your improved savings and {behavior} profile, I recommend a {top_product}. This could give you {estimated_return}% annual returns. Want to know why this suits you specifically?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.91,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "Your savings have improved this month. Great discipline, {name}!",
+  "fallback_quickReplies": ["Show Details", "Keep Monitoring"]
+}

@@ -1,0 +1,50 @@
+{
+  "event": "high_balance",
+  "trigger_condition": "averageBalance > 5x monthly income for 3+ consecutive months",
+  "priority": 2,
+  "tone": "wealth_focused_strategic",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "high_balance_detected",
+      "condition": "always",
+      "message_template": "Hi {name}, your average balance of ₹{averageBalance} has been consistently high for a few months now. This is great — but your money could be earning more. Shall I show you how?",
+      "quickReplies": ["Yes, Show Me", "Tell Me More", "Not Now"],
+      "recommendationAvailable": true,
+      "confidence": 0.92,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "explain_opportunity",
+      "condition": "user_selected == 'Yes, Show Me' OR user_selected == 'Tell Me More'",
+      "message_template": "Your ₹{averageBalance} in savings earns about 3.5% annually. A smart split — part in FD, part in SIP — could push that to 8–10% per year. That's ₹{extra_annual_earning} more every year. Want a plan?",
+      "quickReplies": ["Show Recommendations", "Compare Products", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.90,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "not_now",
+      "condition": "user_selected == 'Not Now'",
+      "message_template": "No problem, {name}! Your balance is healthy and secure. I'll keep an eye on things and let you know when the opportunity looks even better. 😊",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "wealth_recommendation",
+      "condition": "user_selected == 'Show Recommendations'",
+      "message_template": "I recommend a split strategy: ₹{fd_amount} in Fixed Deposit (safe, 7.2% return) + ₹{sip_amount}/month SIP (growth, 10–12% est.). Together, this creates a balanced wealth engine. Want to know why this suits you?",
+      "quickReplies": ["Know Why", "Start Now", "Compare"],
+      "recommendationAvailable": true,
+      "confidence": 0.91,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "Your balance has been consistently high, {name}. There may be smarter ways to grow it.",
+  "fallback_quickReplies": ["Yes, Show Me", "Not Now"]
+}

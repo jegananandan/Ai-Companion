@@ -1,0 +1,60 @@
+{
+  "event": "salary_delayed",
+  "trigger_condition": "salary not received by expected date (typically 1st–7th of month)",
+  "priority": 1,
+  "tone": "calm_supportive",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "gentle_notice",
+      "condition": "always",
+      "message_template": "Hi {name}, your salary hasn't been credited yet this month. No need to worry — delays happen. I just want to make sure you're prepared. Want to check your current balance situation?",
+      "quickReplies": ["Check Balance", "I'm Okay", "Show Tips"],
+      "recommendationAvailable": false,
+      "confidence": 0.85,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "balance_check",
+      "condition": "user_selected == 'Check Balance'",
+      "message_template": "Your current balance is ₹{current_balance}. You have {upcoming_bills_count} bills totaling ₹{upcoming_bills_total} due this week. Your balance {balance_status} cover them. {balance_advice}",
+      "quickReplies": ["Show Tips", "Keep Monitoring", "Not Right Now"],
+      "recommendationAvailable": false,
+      "confidence": 0.90,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "customer_okay",
+      "condition": "user_selected == 'I\\'m Okay'",
+      "message_template": "Glad to hear it, {name}! I'll keep watching and notify you the moment your salary is credited. Stay stress-free! 😊",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 2,
+      "phase_name": "show_tips",
+      "condition": "user_selected == 'Show Tips'",
+      "message_template": "Here are 3 quick tips: 1) Avoid big purchases until salary arrives. 2) Your emergency fund (if any) is there for exactly this. 3) An Emergency Fund could prevent this stress in the future. Want to set one up?",
+      "quickReplies": ["Show Recommendations", "Good Advice", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.78,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 3,
+      "phase_name": "emergency_fund_pitch",
+      "condition": "user_selected == 'Show Recommendations'",
+      "message_template": "An Emergency Fund of ₹{emergency_fund_target} (3 months of expenses) would keep you stress-free during any delay. Just ₹{monthly_contribution}/month gets you there in {months_to_goal} months. Want to start today?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.88,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "Your salary hasn't been credited yet. I'm monitoring this for you, {name}.",
+  "fallback_quickReplies": ["Check Balance", "Keep Monitoring"]
+}

@@ -1,0 +1,60 @@
+{
+  "event": "financial_health_improved",
+  "trigger_condition": "financialHealth increased by >= 5 points compared to last month",
+  "priority": 3,
+  "tone": "celebratory_growth_focused",
+  "phases": [
+    {
+      "phase": 1,
+      "phase_name": "celebrate_improvement",
+      "condition": "always",
+      "message_template": "Fantastic, {name}! 🚀 Your financial health score jumped from {previous_health} to {financialHealth} this month! You're trending in the right direction. Want to see what's driving this growth?",
+      "quickReplies": ["Show Details", "What's Next?", "Keep It Up"],
+      "recommendationAvailable": true,
+      "confidence": 0.93,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "show_improvement_factors",
+      "condition": "user_selected == 'Show Details'",
+      "message_template": "The improvements came from: {improvement_factors}. Keep this momentum going and you could hit {target_health}/100 by next month! Want to accelerate this with a smart investment?",
+      "quickReplies": ["Show Recommendations", "What's Next?", "Keep Monitoring"],
+      "recommendationAvailable": true,
+      "confidence": 0.90,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "whats_next",
+      "condition": "user_selected == \"What's Next?\"",
+      "message_template": "Your next milestone is a score of {next_milestone}. To get there, focus on: increasing savings by ₹{savings_increase_needed}/month and maintaining current expense levels. Ready to take the next step?",
+      "quickReplies": ["Show Recommendations", "Set Reminders", "I'll Do It"],
+      "recommendationAvailable": true,
+      "confidence": 0.88,
+      "nextAction": "await_reply"
+    },
+    {
+      "phase": 2,
+      "phase_name": "keep_it_up",
+      "condition": "user_selected == 'Keep It Up'",
+      "message_template": "You're on fire, {name}! 🔥 I'll be here cheering you on every step of the way. Keep doing what you're doing!",
+      "quickReplies": [],
+      "recommendationAvailable": false,
+      "confidence": 1.0,
+      "nextAction": "close_conversation"
+    },
+    {
+      "phase": 3,
+      "phase_name": "growth_recommendation",
+      "condition": "user_selected == 'Show Recommendations'",
+      "message_template": "With your improving health score, you're now ready for a SIP investment. Starting ₹{sip_amount}/month today could yield ₹{projected_value} in {years} years. Want to know why this matches your profile?",
+      "quickReplies": ["Know Why", "Start Now", "Maybe Later"],
+      "recommendationAvailable": true,
+      "confidence": 0.91,
+      "nextAction": "load_recommendation"
+    }
+  ],
+  "fallback_message": "Your financial health is improving, {name}. Keep up the excellent work!",
+  "fallback_quickReplies": ["Show Details", "What's Next?"]
+}

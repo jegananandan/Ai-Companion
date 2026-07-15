@@ -1,0 +1,206 @@
+{
+  "products": [
+    {
+      "product_id": "RD_001",
+      "product_name": "Recurring Deposit",
+      "category": "Savings",
+      "short_name": "RD",
+      "description": "A disciplined monthly savings scheme with guaranteed returns and zero market risk.",
+      "min_amount": 500,
+      "max_amount": 500000,
+      "typical_return_pct": 6.8,
+      "risk_level": "Low",
+      "liquidity": "Low",
+      "tenure_options_months": [6, 12, 24, 36, 60],
+      "ideal_for_behaviors": ["Balanced Saver", "Conservative Saver", "New Investor"],
+      "ideal_for_events": [
+        "salary_credited", "savings_improved", "spending_reduced",
+        "shopping_decrease", "dining_decrease", "emi_completed",
+        "bill_increase", "shopping_increase"
+      ],
+      "min_health_score": 30,
+      "benefits": [
+        "Guaranteed fixed returns — no market risk",
+        "Builds a disciplined saving habit automatically",
+        "Flexible tenure from 6 months to 5 years",
+        "Can be used as collateral for loans",
+        "Auto-renewal option available"
+      ],
+      "explanation_template": "Based on your {behavior} profile and a monthly surplus of ₹{surplus}, a Recurring Deposit of ₹{suggested_amount}/month would grow to ₹{maturity_value} in {tenure_months} months at {return_pct}% per annum — with absolutely zero risk.",
+      "why_template": "You save consistently and prefer stability. An RD locks in your surplus automatically, removing the temptation to spend it. It's the perfect match for your {behavior} style.",
+      "confidence_base": 0.82
+    },
+    {
+      "product_id": "FD_001",
+      "product_name": "Fixed Deposit",
+      "category": "Savings",
+      "short_name": "FD",
+      "description": "A lump-sum investment with guaranteed returns higher than a savings account.",
+      "min_amount": 10000,
+      "max_amount": 10000000,
+      "typical_return_pct": 7.25,
+      "risk_level": "Low",
+      "liquidity": "Low",
+      "tenure_options_months": [3, 6, 12, 24, 36, 60],
+      "ideal_for_behaviors": ["Balanced Saver", "Conservative Saver", "Wealth Builder"],
+      "ideal_for_events": [
+        "idle_money", "high_balance", "investment_ready",
+        "emi_completed", "savings_improved"
+      ],
+      "min_health_score": 50,
+      "benefits": [
+        "Higher returns than savings account (7.25% vs 3.5%)",
+        "Capital is 100% safe — government insured up to ₹5 lakh",
+        "Interest can be paid monthly, quarterly, or at maturity",
+        "Can be started with as little as ₹10,000",
+        "Premature withdrawal possible with minimal penalty"
+      ],
+      "explanation_template": "Investing ₹{suggested_amount} in a Fixed Deposit for {tenure_months} months at {return_pct}% would give you ₹{maturity_value} at maturity — that's ₹{interest_earned} in guaranteed interest.",
+      "why_template": "You have ₹{idle_amount} sitting idle in your savings account earning just 3.5%. A Fixed Deposit would earn {return_pct}% on the same money — that's {multiplier}x more return with zero additional risk.",
+      "confidence_base": 0.85
+    },
+    {
+      "product_id": "SIP_001",
+      "product_name": "SIP (Mutual Fund)",
+      "category": "Investment",
+      "short_name": "SIP",
+      "description": "A Systematic Investment Plan in diversified mutual funds for long-term wealth creation.",
+      "min_amount": 500,
+      "max_amount": 1000000,
+      "typical_return_pct": 11.5,
+      "risk_level": "Medium",
+      "liquidity": "High",
+      "tenure_options_months": [36, 60, 84, 120],
+      "ideal_for_behaviors": ["Wealth Builder", "Growth Seeker", "Balanced Saver"],
+      "ideal_for_events": [
+        "investment_ready", "emi_completed", "financial_health_improved",
+        "savings_improved", "spending_reduced", "high_balance"
+      ],
+      "min_health_score": 65,
+      "benefits": [
+        "Historically 10–13% annual returns over 5+ years",
+        "Rupee-cost averaging reduces market timing risk",
+        "Fully liquid — withdraw anytime without penalty",
+        "Start with as little as ₹500/month",
+        "Tax benefits under ELSS (Section 80C)"
+      ],
+      "explanation_template": "A SIP of ₹{suggested_amount}/month in a balanced mutual fund could grow to ₹{maturity_value} in {tenure_months} months at an estimated {return_pct}% annual return — turning ₹{total_invested} into significant wealth.",
+      "why_template": "Your financial health score of {financialHealth} and consistent savings show you're ready for market-linked growth. SIP's monthly structure aligns perfectly with your {behavior} style — you invest little by little, and compound interest does the heavy lifting.",
+      "confidence_base": 0.78
+    },
+    {
+      "product_id": "INS_001",
+      "product_name": "Term Life Insurance",
+      "category": "Protection",
+      "short_name": "Insurance",
+      "description": "Pure life insurance that provides financial protection to your family at a very low monthly cost.",
+      "min_amount": 300,
+      "max_amount": 5000,
+      "typical_return_pct": 0,
+      "risk_level": "Low",
+      "liquidity": "None",
+      "tenure_options_months": [120, 240, 360],
+      "ideal_for_behaviors": ["Balanced Saver", "Family Protector", "Conservative Saver"],
+      "ideal_for_events": [
+        "insurance_gap_detected", "salary_credited", "financial_health_improved"
+      ],
+      "min_health_score": 40,
+      "benefits": [
+        "High coverage (₹50L–₹1Cr) at very low cost (₹300–₹800/month)",
+        "Family's financial security is 100% protected",
+        "Premium remains fixed throughout the policy term",
+        "Tax deduction under Section 80C",
+        "Riders available for critical illness and accidental death"
+      ],
+      "explanation_template": "A term insurance of ₹{suggested_coverage} cover costs just ₹{monthly_premium}/month — that's less than {daily_cost}/day. At your income of ₹{income}/month, this is the most important financial safety net you can have.",
+      "why_template": "As a primary earner with income of ₹{income}/month, your family depends on you financially. A term plan ensures they are protected even in the worst scenario — and it costs almost nothing relative to your income.",
+      "confidence_base": 0.88
+    },
+    {
+      "product_id": "EMF_001",
+      "product_name": "Emergency Savings Fund",
+      "category": "Safety",
+      "short_name": "Emergency Fund",
+      "description": "A dedicated liquid savings buffer equivalent to 3–6 months of expenses, kept in a high-yield savings account or liquid fund.",
+      "min_amount": 1000,
+      "max_amount": 500000,
+      "typical_return_pct": 5.5,
+      "risk_level": "Low",
+      "liquidity": "Very High",
+      "tenure_options_months": [6, 12, 18],
+      "ideal_for_behaviors": ["Conservative Saver", "Balanced Saver", "New Investor"],
+      "ideal_for_events": [
+        "low_balance", "salary_delayed", "financial_health_drop",
+        "bill_increase", "shopping_increase"
+      ],
+      "min_health_score": 20,
+      "benefits": [
+        "Instant access — withdraw any time with no penalty",
+        "Earns 5.5% interest (higher than regular savings)",
+        "Removes financial stress during emergencies",
+        "Prevents need for expensive loans during crises",
+        "Can be built gradually with small monthly contributions"
+      ],
+      "explanation_template": "Your ideal Emergency Fund is ₹{emergency_fund_target} (3 months of your ₹{expenses} monthly expenses). Starting with just ₹{suggested_amount}/month gets you there in {months_to_goal} months — fully accessible whenever you need it.",
+      "why_template": "Your recent {event_context} shows the value of having a financial cushion. An Emergency Fund of ₹{emergency_fund_target} would give you peace of mind and eliminate financial stress during unexpected situations.",
+      "confidence_base": 0.90
+    },
+    {
+      "product_id": "AS_001",
+      "product_name": "Auto Sweep",
+      "category": "Optimization",
+      "short_name": "Auto Sweep",
+      "description": "Automatically transfers excess savings account balance into a Fixed Deposit when it crosses a set threshold, earning higher interest while staying fully liquid.",
+      "min_amount": 25000,
+      "max_amount": 10000000,
+      "typical_return_pct": 6.5,
+      "risk_level": "Low",
+      "liquidity": "Very High",
+      "tenure_options_months": [1],
+      "ideal_for_behaviors": ["Wealth Builder", "Balanced Saver", "High Balance"],
+      "ideal_for_events": [
+        "idle_money", "high_balance", "savings_improved"
+      ],
+      "min_health_score": 55,
+      "benefits": [
+        "Earns FD-level interest (6.5%) on your savings account balance",
+        "Fully automatic — no manual action needed",
+        "Maintains instant liquidity — funds available when needed",
+        "No lock-in period or penalty",
+        "Works silently in the background 24/7"
+      ],
+      "explanation_template": "Auto Sweep will automatically move anything above ₹{threshold_amount} in your savings account into an FD — earning {return_pct}% instead of {savings_rate}%. Your ₹{idle_amount} would earn ₹{annual_gain} more per year automatically.",
+      "why_template": "You consistently maintain a high balance of ₹{averageBalance}. With Auto Sweep, this idle money earns {multiplier}x more than your current savings rate — with zero effort and full access to your funds anytime.",
+      "confidence_base": 0.88
+    },
+    {
+      "product_id": "LP_001",
+      "product_name": "Loan Prepayment",
+      "category": "Debt Management",
+      "short_name": "Loan Prepayment",
+      "description": "Paying off part or all of an outstanding loan ahead of schedule to reduce interest burden.",
+      "min_amount": 5000,
+      "max_amount": 10000000,
+      "typical_return_pct": 0,
+      "risk_level": "Low",
+      "liquidity": "None",
+      "tenure_options_months": [],
+      "ideal_for_behaviors": ["Debt Reducer", "Balanced Saver", "Conservative Saver"],
+      "ideal_for_events": [
+        "loan_prepayment_opportunity", "high_balance", "savings_improved",
+        "salary_credited", "emi_completed"
+      ],
+      "min_health_score": 55,
+      "benefits": [
+        "Guaranteed return equal to loan interest rate saved",
+        "Reduces loan tenure — become debt-free sooner",
+        "Improves credit score and financial health",
+        "No market risk — it's a mathematical certainty",
+        "Reduces financial stress significantly"
+      ],
+      "explanation_template": "Prepaying ₹{suggested_prepayment} on your loan today would save you ₹{interest_savings} in total interest and reduce your loan tenure by {months_reduced} months. That's a guaranteed {interest_rate}% return — better than most savings products.",
+      "why_template": "Your {loan_type} loan has an interest rate of {interest_rate}%. Prepaying is effectively investing at that same rate with zero risk — and it's guaranteed. Given your current balance of ₹{averageBalance}, you can do this without affecting your monthly expenses.",
+      "confidence_base": 0.86
+    }
+  ]
+}
