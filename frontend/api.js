@@ -9,8 +9,11 @@
 // Auto-detect backend URL:
 //   - On Vercel: same origin (the FastAPI app is served at root)
 //   - On localhost: the uvicorn dev server at :8000
-const isVercel = window.location.hostname !== 'localhost' && !window.location.hostname.startsWith('127.');
-const API_BASE = window.API_BASE || (isVercel ? '' : 'http://localhost:8000');
+const API_BASE =
+  window.location.hostname === "localhost" ||
+  window.location.hostname.startsWith("127.")
+    ? "http://localhost:8000"
+    : "https://idbi-ai-backend.onrender.com";
 
 // ── State ─────────────────────────────────────────────────────────────────
 
